@@ -1,14 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How the SEWA Rural Adolescent Health programme works in Avni</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/favicon-180.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
 <meta name="description" content="An illustrated walk-through of the SEWA Rural Adolescent Health programme in the Avni app: register, enrol, Baseline, follow-ups, Endline and exit.">
 <style>
 :root{--g:#0E6B5C;--g2:#7fb8ad;--g3:#e6f2ef;--ink:#1f2933;--mute:#5b6770;--sev:#c0392b;--mod:#e0a526;--ok:#2e9e57;--pu:#7a3cc2;--sky:#eaf6fb;--skin:#c98b5e;--skin2:#a86f48}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b3d35;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b3d35;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati","Gujarati Sangam MN",Shruti,Arial,sans-serif;color:var(--ink)}
 .wrap{max-width:1240px;margin:0 auto;padding:14px}
 .brand{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:8px 18px;margin-bottom:10px;gap:12px}
 .brand img{display:block;height:clamp(34px,4.5vw,56px);width:auto}.brand img:first-child{height:clamp(46px,6vw,76px)}
 .brand .mid{color:var(--mute);font-size:clamp(11px,1.2vw,15px);text-align:center;flex:1}
+.lang{display:flex;width:max-content;margin:6px auto 0;border:1px solid #cfdcd8;border-radius:20px;overflow:hidden}
+.lang button{border:0;background:#fff;color:var(--g);font:inherit;font-size:clamp(12px,1.2vw,14px);font-weight:700;padding:4px 14px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--g);color:#fff}
+.lang button:focus-visible{outline:2px solid var(--pu);outline-offset:-2px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati","Gujarati Sangam MN",Shruti,Arial,sans-serif}
 .stage{position:relative;aspect-ratio:16/9;background:#fbfdfc;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .scene{position:absolute;inset:0;padding:3.6% 4.5%;opacity:0;pointer-events:none;transition:opacity .6s;display:flex;flex-direction:column}
 .scene.on{opacity:1;pointer-events:auto}
@@ -58,6 +66,7 @@ svg{display:block}
 /* player */
 .bar{display:flex;align-items:center;gap:10px;margin-top:12px;color:#d7ebe6}
 .bar button{background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+.bar button[aria-pressed="true"]{background:#fff;color:var(--g);font-weight:700}
 .bar button:hover,.bar button:focus-visible{background:#ffffff33;outline:2px solid #fff3}
 .dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}.dots i{flex:1;min-width:16px;height:6px;border-radius:3px;background:#ffffff33;cursor:pointer;position:relative;overflow:hidden}
 .dots i.done{background:#ffffff99}.dots i.cur b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
@@ -69,10 +78,10 @@ svg{display:block}
 @media print{body{background:#fff}.bar,.cap{display:none}.stage{box-shadow:none;aspect-ratio:auto}.scene{position:relative;opacity:1;page-break-after:always;height:100vh}.a,.pop,.draw{opacity:1;transform:none;stroke-dashoffset:0}}
 </style></head><body>
 <div class="wrap">
-<header class="brand"><img src="assets/sewa-rural-logo.png" alt="SEWA Rural"><div class="mid"><b style="color:var(--ink)">SEWA Rural Adolescent Health programme</b><br>on the Avni app</div><img src="assets/avni-logo.png" alt="Avni"></header>
+<header class="brand"><img src="assets/sewa-rural-logo.png" alt="SEWA Rural"><div class="mid"><b id="hTitle" style="color:var(--ink)">SEWA Rural Adolescent Health programme</b><br><span id="hSub">on the Avni app</span><div class="lang" role="group" aria-label="Language / ભાષા"><button data-l="en" aria-pressed="true">English</button><button data-l="gu" aria-pressed="false" lang="gu">ગુજરાતી</button></div></div><img src="assets/avni-logo.png" alt="Avni"></header>
 <div class="stage" id="stage"></div>
-<div class="bar"><button id="prev" aria-label="Previous scene">◀</button><button id="play" aria-label="Play or pause">❚❚ Pause</button><button id="next" aria-label="Next scene">▶</button><div class="dots" id="dots"></div><span id="num"></span></div>
-<div class="cap">Use ← → to move and space to pause. <span class="new">2026</span> marks what changes in the 2026 version of the app.</div>
+<div class="bar"><button id="prev" aria-label="Previous scene">◀</button><button id="play" aria-label="Play or pause">❚❚ Pause</button><button id="next" aria-label="Next scene">▶</button><button id="voice" aria-pressed="false" hidden>🔈 Voice</button><div class="dots" id="dots"></div><span id="num"></span></div>
+<div class="cap" id="cap"></div>
 </div>
 <script>
 /* ---------- drawings ---------- */
@@ -126,14 +135,18 @@ const I={
 };
 const d=i=>`data-d="${i}"`;
 const S=[];const scene=(t,h)=>S.push({t,h});
+let L=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('sewaFlowLang')||'en')=='gu'?'gu':'en';
+const t=(en,gu)=>L=='gu'?gu:en;
+const N=`<span class="new">2026</span>`;
+function build(){S.length=0;
 
 /* 1. Title */
 scene(9,`<div class="row grow" style="align-items:center">
-<div class="col" style="flex:.9"><div class="kicker a" ${d(0)}>SEWA Rural · Jhagadia · Adolescent Health</div>
-<h1 class="a" ${d(.2)}>How the programme works in the Avni app</h1>
-<p class="lead a" ${d(.5)}>Every year, field staff visit each school, boarding school and village. They check every child's health, follow up the children who need care, and the app plans each next visit by itself.</p>
-<div class="chips a" ${d(1)}><span class="chip"><i style="background:#fdecea">${I.drop}</i>Anaemia</span><span class="chip"><i style="background:#e7f3f8">${I.grow}</i>Growth</span><span class="chip"><i style="background:#f3ecfb">${I.tube}</i>Sickle cell</span><span class="chip"><i style="background:#fde9f1">${I.cal}</i>Periods</span></div></div>
-<div class="col"><svg class="art" viewBox="0 0 520 360" role="img" aria-label="A field worker with a phone in front of a school, with children">
+<div class="col" style="flex:.9"><div class="kicker a" ${d(0)}>${t('SEWA Rural · Jhagadia · Adolescent Health','સેવા રૂરલ · ઝઘડિયા · કિશોર આરોગ્ય')}</div>
+<h1 class="a" ${d(.2)}>${t('How the programme works in the Avni app','અવની એપમાં કાર્યક્રમ કેવી રીતે ચાલે છે')}</h1>
+<p class="lead a" ${d(.5)}>${t("Every year, field staff visit each school, boarding school and village. They check every child's health, follow up the children who need care, and the app plans each next visit by itself.",'દર વર્ષે ફિલ્ડ સ્ટાફ દરેક શાળા, આશ્રમશાળા અને ગામની મુલાકાત લે છે. તેઓ દરેક બાળકનું આરોગ્ય તપાસે છે, જરૂર હોય તેવાં બાળકોનું ફોલો-અપ કરે છે, અને એપ આગળની દરેક મુલાકાત જાતે નક્કી કરે છે.')}</p>
+<div class="chips a" ${d(1)}><span class="chip"><i style="background:#fdecea">${I.drop}</i>${t('Anaemia','એનિમિયા')}</span><span class="chip"><i style="background:#e7f3f8">${I.grow}</i>${t('Growth','ઊંચાઈ-વજન')}</span><span class="chip"><i style="background:#f3ecfb">${I.tube}</i>${t('Sickle cell','સિકલ સેલ')}</span><span class="chip"><i style="background:#fde9f1">${I.cal}</i>${t('Periods','માસિક')}</span></div></div>
+<div class="col"><svg class="art" viewBox="0 0 520 360" role="img" aria-label="${t('A field worker with a phone in front of a school, with children','શાળા સામે ફોન સાથે ફિલ્ડ કાર્યકર અને બાળકો')}">
 <rect width="520" height="360" rx="20" fill="#eaf6fb"/><circle cx="440" cy="70" r="34" fill="#ffd66b" class="pulse"/>
 <path d="M0 300 H520 V360 H0z" fill="#cfe8c9"/>${school(300,300,1.25,'pop')}
 ${worker(110,300,1.5,'a')}
@@ -141,132 +154,159 @@ ${kid(225,312,1,true,'#d6457b',0,'pop bob')}${kid(380,318,1.05,false,'#1f5fa8',1
 </svg></div></div>`);
 
 /* 2. Where children are */
-scene(9,`<div class="kicker a" ${d(0)}>Where the children are</div>
-<h2 class="a" ${d(.2)}>Each child belongs to one place: a school, a boarding school or a village</h2>
-<p class="lead a" ${d(.4)}>A field worker sees only the places in their own area. Out-of-school follow-ups are only for children who live in a village.</p>
+scene(9,`<div class="kicker a" ${d(0)}>${t('Where the children are','બાળકો ક્યાં છે')}</div>
+<h2 class="a" ${d(.2)}>${t('Each child belongs to one place: a school, a boarding school or a village','દરેક બાળક એક જ જગ્યાનું હોય છે: શાળા, આશ્રમશાળા અથવા ગામ')}</h2>
+<p class="lead a" ${d(.4)}>${t('A field worker sees only the places in their own area. Out-of-school follow-ups are only for children who live in a village.','ફિલ્ડ કાર્યકર ફક્ત પોતાના વિસ્તારની જગ્યાઓ જ જુએ છે. શાળા છોડી દીધેલાં બાળકોનું ફોલો-અપ ફક્ત ગામમાં રહેતાં બાળકો માટે છે.')}</p>
 <div class="row grow" style="margin-top:4px">
-${[['School',school(150,170,1.05),'Day school students'],['Boarding school',boarding(150,170,1),'Ashram and hostel students'],['Village',village(150,170,1.05),'Children at home, including those who left school']].map((p,i)=>`<div class="card col tile pop" ${d(.7+i*.3)}><svg viewBox="0 0 300 190" style="flex:1;min-height:0">${p[1]}${kid(250,182,.7,i!=1,['#d6457b','#1f5fa8','#e0a526'][i],i)}</svg><b>${p[0]}</b><span class="small">${p[2]}</span></div>`).join('')}
+${[[t('School','શાળા'),school(150,170,1.05),t('Day school students','રોજ શાળાએ જતાં વિદ્યાર્થીઓ')],[t('Boarding school','આશ્રમશાળા'),boarding(150,170,1),t('Ashram and hostel students','આશ્રમ અને હોસ્ટેલના વિદ્યાર્થીઓ')],[t('Village','ગામ'),village(150,170,1.05),t('Children at home, including those who left school','ઘરે રહેતાં બાળકો, શાળા છોડી દીધેલાં સહિત')]].map((p,i)=>`<div class="card col tile pop" ${d(.7+i*.3)}><svg viewBox="0 0 300 190" style="flex:1;min-height:0">${p[1]}${kid(250,182,.7,i!=1,['#d6457b','#1f5fa8','#e0a526'][i],i)}</svg><b>${p[0]}</b><span class="small">${p[2]}</span></div>`).join('')}
 </div>`);
 
 /* 3. Register and enrol */
-const form=['New student?','Name, birth date, gender','Mother and father name','School or village','Caste, religion, phone'];
+const form=[t('New student?','નવો વિદ્યાર્થી?'),t('Name, birth date, gender','નામ, જન્મ તારીખ, લિંગ'),t('Mother and father name','માતા અને પિતાનું નામ'),t('School or village','શાળા અથવા ગામ'),t('Caste, religion, phone','જ્ઞાતિ, ધર્મ, ફોન')];
 scene(11,`<div class="row grow" style="align-items:center;gap:3%">
-<div style="flex:.55;height:100%"><svg class="art" viewBox="0 0 260 420" role="img" aria-label="Registration form on a phone">
-${phone(30,10,200,400,`<rect width="182" height="40" fill="#0E6B5C"/><text x="12" y="25" fill="#fff" font-size="14" font-weight="700">Registration</text>
-${form.map((f,i)=>`<g class="a" ${d(.6+i*.3)}><text x="12" y="${68+i*58}" font-size="12" fill="#5b6770">${f}${i==0||i==2?' ★':''}</text><rect x="12" y="${76+i*58}" width="158" height="24" rx="5" fill="#f2f6f5" stroke="#cfdcd8"/>${i==0?`<rect x="12" y="76" width="60" height="24" rx="5" fill="#0E6B5C"/><text x="31" y="92" font-size="12" fill="#fff" font-weight="700">Yes</text><text x="92" y="92" font-size="12" fill="#5b6770">No</text>`:''}</g>`).join('')}`,'pop')}
+<div style="flex:.55;height:100%"><svg class="art" viewBox="0 0 260 420" role="img" aria-label="${t('Registration form on a phone','ફોન પર નોંધણી ફોર્મ')}">
+${phone(30,10,200,400,`<rect width="182" height="40" fill="#0E6B5C"/><text x="12" y="25" fill="#fff" font-size="14" font-weight="700">${t('Registration','નોંધણી')}</text>
+${form.map((f,i)=>`<g class="a" ${d(.6+i*.3)}><text x="12" y="${68+i*58}" font-size="12" fill="#5b6770">${f}${i==0||i==2?' ★':''}</text><rect x="12" y="${76+i*58}" width="158" height="24" rx="5" fill="#f2f6f5" stroke="#cfdcd8"/>${i==0?`<rect x="12" y="76" width="60" height="24" rx="5" fill="#0E6B5C"/><text x="42" y="92" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">${t('Yes','હા')}</text><text x="100" y="92" text-anchor="middle" font-size="12" fill="#5b6770">${t('No','ના')}</text>`:''}</g>`).join('')}`,'pop')}
 </svg></div>
-<div class="col"><div class="kicker a" ${d(0)}>Register and enrol</div>
-<h2 class="a" ${d(.3)}>Register a child once, then enrol them in the Adolescent programme</h2>
-<p class="lead a" ${d(.6)}>The first question <b>New student?</b> <span class="new">2026</span> decides what comes next.</p>
-<div class="card a" ${d(1.4)} style="border-left:6px solid var(--g)"><b>Yes, a new student</b> → the app plans a <b>Baseline</b> health check straight away.</div>
-<div class="card a" ${d(1.9)} style="border-left:6px solid var(--pu);margin-top:8px"><b>No, already with us</b> → no new Baseline. The child's last <b>Endline</b> counts as the Baseline for the next stage.</div>
-<p class="small a" ${d(2.5)}>★ new in <span class="new">2026</span>. Every form now ends with the name of the field worker who filled it.</p></div></div>`);
+<div class="col"><div class="kicker a" ${d(0)}>${t('Register and enrol','નોંધણી અને એનરોલમેન્ટ')}</div>
+<h2 class="a" ${d(.3)}>${t('Register a child once, then enrol them in the Adolescent programme','બાળકની નોંધણી એક જ વાર કરો, પછી કિશોર કાર્યક્રમમાં એનરોલ કરો')}</h2>
+<p class="lead a" ${d(.6)}>${t(`The first question <b>New student?</b> ${N} decides what comes next.`,`પહેલો પ્રશ્ન <b>નવો વિદ્યાર્થી?</b> ${N} નક્કી કરે છે કે આગળ શું થશે.`)}</p>
+<div class="card a" ${d(1.4)} style="border-left:6px solid var(--g)">${t('<b>Yes, a new student</b> → the app plans a <b>Baseline</b> health check straight away.','<b>હા, નવો વિદ્યાર્થી</b> → એપ તરત જ <b>બેઝલાઇન</b> આરોગ્ય તપાસનું આયોજન કરે છે.')}</div>
+<div class="card a" ${d(1.9)} style="border-left:6px solid var(--pu);margin-top:8px">${t("<b>No, already with us</b> → no new Baseline. The child's last <b>Endline</b> counts as the Baseline for the next stage.",'<b>ના, પહેલેથી અમારી સાથે</b> → નવી બેઝલાઇન નહીં. બાળકની છેલ્લી <b>એન્ડલાઇન</b> જ આગલા તબક્કાની બેઝલાઇન ગણાય છે.')}</div>
+<p class="small a" ${d(2.5)}>${t(`★ new in ${N}. Every form now ends with the name of the field worker who filled it.`,`★ ${N} માં નવું. હવે દરેક ફોર્મના અંતે ફોર્મ ભરનાર ફિલ્ડ કાર્યકરનું નામ આવે છે.`)}</p></div></div>`);
 
 /* 4. Baseline */
-const CK=[['drop','Haemoglobin','severe, moderate or normal'],['grow','Height and weight','thin for age or not'],['tube','Sickle cell test','trait or disease'],['cal','Periods','missed school, pads or old cloth'],['nosmoke','Addiction','tobacco, gutkha, other'],['mind','Learning and behaviour','slow learning, delay'],['bag','Going to school','or dropped out'],['steth','Medical problems','eyes, ears, teeth, skin, long illness']];
-scene(12,`<div class="kicker a" ${d(0)}>The Baseline health check</div>
-<h2 class="a" ${d(.2)}>One visit checks the whole child</h2>
-<p class="lead a" ${d(.4)}>The app checks values as they are typed, so a wrong haemoglobin, height or weight is caught on the spot <span class="new">2026</span>.</p>
+const CK=[['drop',t('Haemoglobin','હિમોગ્લોબિન'),t('severe, moderate or normal','ગંભીર, મધ્યમ કે સામાન્ય')],['grow',t('Height and weight','ઊંચાઈ અને વજન'),t('thin for age or not','ઉંમર પ્રમાણે પાતળું કે નહીં')],['tube',t('Sickle cell test','સિકલ સેલ તપાસ'),t('trait or disease','ટ્રેટ કે રોગ')],['cal',t('Periods','માસિક'),t('missed school, pads or old cloth','શાળાએ ગેરહાજરી, પેડ કે જૂનું કપડું')],['nosmoke',t('Addiction','વ્યસન'),t('tobacco, gutkha, other','તમાકુ, ગુટખા, અન્ય')],['mind',t('Learning and behaviour','ભણતર અને વર્તન'),t('slow learning, delay','ધીમું ભણતર, વિકાસમાં વિલંબ')],['bag',t('Going to school','શાળાએ જાય છે?'),t('or dropped out','કે શાળા છોડી દીધી')],['steth',t('Medical problems','તબીબી સમસ્યાઓ'),t('eyes, ears, teeth, skin, long illness','આંખ, કાન, દાંત, ચામડી, લાંબી બીમારી')]];
+scene(12,`<div class="kicker a" ${d(0)}>${t('The Baseline health check','બેઝલાઇન આરોગ્ય તપાસ')}</div>
+<h2 class="a" ${d(.2)}>${t('One visit checks the whole child','એક મુલાકાતમાં આખા બાળકની તપાસ')}</h2>
+<p class="lead a" ${d(.4)}>${t(`The app checks values as they are typed, so a wrong haemoglobin, height or weight is caught on the spot ${N}.`,`એપ લખતી વખતે જ આંકડા તપાસે છે, તેથી ખોટું હિમોગ્લોબિન, ઊંચાઈ કે વજન તરત પકડાય છે ${N}.`)}</p>
 <div class="grid4 grow" style="align-content:center">${CK.map((c,i)=>`<div class="card check pop" ${d(.7+i*.2)}>${I[c[0]]}<span><b>${c[1]}</b><br><span class="small">${c[2]}</span></span></div>`).join('')}</div>
-<p class="small a" ${d(2.6)} style="margin-top:8px">A "Yes" to any medical problem fills in the referral reason for you; staff can add more <span class="new">2026</span>. Advice points appear for a thin child or for old cloth.</p>`);
+<p class="small a" ${d(2.6)} style="margin-top:8px">${t(`A "Yes" to any medical problem fills in the referral reason for you; staff can add more ${N}. Advice points appear for a thin child or for old cloth.`,`કોઈપણ તબીબી સમસ્યામાં "હા" કહેતાં રેફરલનું કારણ જાતે ભરાઈ જાય છે; સ્ટાફ વધુ કારણ ઉમેરી શકે છે ${N}. પાતળા બાળક કે જૂના કપડા માટે સલાહના મુદ્દા દેખાય છે.`)}</p>`);
 
 /* 5. Follow-ups */
-const FU=[['drop','Severe anaemia','Hb below 8','every month'],['drop','Moderate anaemia','Hb 8 to 10.9','every 3 months'],['grow','Severe malnutrition','very thin for age','after 6 months'],['tube','Sickle cell disease','test shows disease','after 6 months'],['steth','Long illness','referred for it','after 6 months, then monthly'],['cal','Missing school in periods','stays home','after 1 month, then monthly'],['cal','Period hygiene <span class="new">2026</span>','uses old cloth','once, after 3 months'],['nosmoke','Addiction','any addiction','after 1 month, then monthly'],['bag','Out of school','left school, lives in a village','now, then monthly'],['mind','Mental health','learning or behaviour','after 6 months']];
-scene(13,`<div class="kicker a" ${d(0)}>The Baseline plans the follow-ups</div>
-<h2 class="a" ${d(.2)}>Each problem found opens its own follow-up visit, on its own clock</h2>
-<div class="fu grow" style="align-content:center">${FU.map((r,i)=>`<div class="card a" ${d(.5+i*.18)}>${I[r[0]]}<span><b>${r[1]}</b><span class="small">if ${r[2]}</span></span><span class="clock">${I.clock}${r[3]}</span></div>`).join('')}</div>
-<p class="small a" ${d(2.6)} style="margin-top:6px">Monthly follow-ups stop after three per year. All of them stop when the child leaves the programme.</p>`);
+const thenM=t(', then monthly',', પછી દર મહિને'), a6=t('after 6 months','6 મહિના પછી'), a1=t('after 1 month','1 મહિના પછી');
+const FU=[['drop',t('Severe anaemia','ગંભીર એનિમિયા'),t('Hb below 8','Hb 8 થી ઓછું'),t('every month','દર મહિને')],['drop',t('Moderate anaemia','મધ્યમ એનિમિયા'),t('Hb 8 to 10.9','Hb 8 થી 10.9'),t('every 3 months','દર 3 મહિને')],['grow',t('Severe malnutrition','ગંભીર કુપોષણ'),t('very thin for age','ઉંમર પ્રમાણે ખૂબ પાતળું'),a6],['tube',t('Sickle cell disease','સિકલ સેલ રોગ'),t('test shows disease','તપાસમાં રોગ આવે'),a6],['steth',t('Long illness','લાંબી બીમારી'),t('referred for it','તેના માટે રેફર કર્યું હોય'),a6+thenM],['cal',t('Missing school in periods','માસિકમાં શાળાએ ગેરહાજરી'),t('stays home','ઘરે રહે છે'),a1+thenM],['cal',t('Period hygiene','માસિક સ્વચ્છતા')+' '+N,t('uses old cloth','જૂનું કપડું વાપરે'),t('once, after 3 months','એક વાર, 3 મહિના પછી')],['nosmoke',t('Addiction','વ્યસન'),t('any addiction','કોઈપણ વ્યસન'),a1+thenM],['bag',t('Out of school','શાળા બહાર'),t('left school, lives in a village','શાળા છોડી, ગામમાં રહે છે'),t('now','હમણાં')+thenM],['mind',t('Mental health','માનસિક આરોગ્ય'),t('learning or behaviour','ભણતર કે વર્તનની તકલીફ'),a6]];
+scene(13,`<div class="kicker a" ${d(0)}>${t('The Baseline plans the follow-ups','બેઝલાઇન ફોલો-અપનું આયોજન કરે છે')}</div>
+<h2 class="a" ${d(.2)}>${t('Each problem found opens its own follow-up visit, on its own clock','મળેલી દરેક સમસ્યા માટે અલગ ફોલો-અપ મુલાકાત, પોતાના સમયે')}</h2>
+<div class="fu grow" style="align-content:center">${FU.map((r,i)=>`<div class="card a" ${d(.5+i*.18)}>${I[r[0]]}<span><b>${r[1]}</b><span class="small">${t('if ','જો ')}${r[2]}</span></span><span class="clock">${I.clock}${r[3]}</span></div>`).join('')}</div>
+<p class="small a" ${d(2.6)} style="margin-top:6px">${t('Monthly follow-ups stop after three per year. All of them stop when the child leaves the programme.','દર મહિનાનાં ફોલો-અપ વર્ષમાં ત્રણ પછી બંધ થાય છે. બાળક કાર્યક્રમ છોડે ત્યારે બધાં બંધ થાય છે.')}</p>`);
 
 /* 6. Anaemia traffic light */
 const band=(x,c,title,sub,plan,i)=>`<g class="pop" ${d(.6+i*.35)}><rect x="${x}" y="40" width="250" height="190" rx="18" fill="${c}"/>
 <path d="M${x+125} 70 C${x+140} 92 ${x+152} 104 ${x+152} 118 a27 27 0 0 1 -54 0 C${x+98} 104 ${x+110} 92 ${x+125} 70z" fill="#fff" opacity=".95"/>
 <text x="${x+125}" y="180" text-anchor="middle" fill="#fff" font-size="21" font-weight="800">${title}</text><text x="${x+125}" y="204" text-anchor="middle" fill="#fff" font-size="15">${sub}</text>
 <text x="${x+125}" y="262" text-anchor="middle" fill="#1f2933" font-size="16" font-weight="700">${plan}</text></g>`;
-scene(12,`<div class="kicker a" ${d(0)}>Anaemia: the next visit follows the latest Hb</div>
-<h2 class="a" ${d(.2)}>Red every month, amber every three months, green stops <span class="new">2026</span></h2>
-<svg class="art grow" viewBox="0 -34 900 400" role="img" aria-label="Three anaemia bands with a child moving between them">
-${band(40,'#c0392b','Severe','Hb below 8','Follow-up every month',0)}${band(325,'#e0a526','Moderate','Hb 8 to 10.9','Follow-up every 3 months',1)}${band(610,'#2e9e57','Normal','Hb 11 or more','No follow-up, check at Endline',2)}
+scene(12,`<div class="kicker a" ${d(0)}>${t('Anaemia: the next visit follows the latest Hb','એનિમિયા: આગલી મુલાકાત છેલ્લા Hb પ્રમાણે')}</div>
+<h2 class="a" ${d(.2)}>${t('Red every month, amber every three months, green stops','લાલ દર મહિને, પીળો દર ત્રણ મહિને, લીલો બંધ')} ${N}</h2>
+<svg class="art grow" viewBox="0 -34 900 400" role="img" aria-label="${t('Three anaemia bands with a child moving between them','એનિમિયાના ત્રણ રંગ')}">
+${band(40,'#c0392b',t('Severe','ગંભીર'),t('Hb below 8','Hb 8 થી ઓછું'),t('Follow-up every month','ફોલો-અપ દર મહિને'),0)}${band(325,'#e0a526',t('Moderate','મધ્યમ'),t('Hb 8 to 10.9','Hb 8 થી 10.9'),t('Follow-up every 3 months','ફોલો-અપ દર 3 મહિને'),1)}${band(610,'#2e9e57',t('Normal','સામાન્ય'),t('Hb 11 or more','Hb 11 કે વધુ'),t('No follow-up, check at Endline','ફોલો-અપ નહીં, એન્ડલાઇનમાં તપાસ'),2)}
 <path class="draw" ${d(1.8)} d="M180 36 C300 -10 600 -10 730 36" fill="none" stroke="#0E6B5C" stroke-width="4" marker-end="url(#ah)"/>
 <path class="draw" ${d(2.2)} d="M720 290 C600 330 300 330 170 290" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="8 7"/>
-<text class="a" ${d(2.4)} x="455" y="-16" text-anchor="middle" font-size="15" fill="#0E6B5C" font-weight="700">gets better → fewer visits</text>
-<text class="a" ${d(2.6)} x="455" y="356" text-anchor="middle" font-size="15" fill="#c0392b" font-weight="700">gets worse → more visits</text>
+<text class="a" ${d(2.4)} x="455" y="-16" text-anchor="middle" font-size="15" fill="#0E6B5C" font-weight="700">${t('gets better → fewer visits','સુધારો → ઓછી મુલાકાતો')}</text>
+<text class="a" ${d(2.6)} x="455" y="356" text-anchor="middle" font-size="15" fill="#c0392b" font-weight="700">${t('gets worse → more visits','વધુ ખરાબ → વધુ મુલાકાતો')}</text>
 <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#0E6B5C"/></marker></defs></svg>
-<p class="small a" ${d(3)}>A child moves between colours as each new Hb comes in, and the app changes the visit plan to match.</p>`);
+<p class="small a" ${d(3)}>${t('A child moves between colours as each new Hb comes in, and the app changes the visit plan to match.','દરેક નવા Hb સાથે બાળકનો રંગ બદલાય છે, અને એપ તે પ્રમાણે મુલાકાતનું આયોજન બદલે છે.')}</p>`);
 
 /* 7. Stages and Endline */
-scene(13,`<div class="kicker a" ${d(0)}>Endline at the end of each stage <span class="new">2026</span></div>
-<h2 class="a" ${d(.2)}>Three stages: classes 6 to 8, 9 to 10 and 11 to 12</h2>
-<p class="lead a" ${d(.4)}>The Endline now comes at the end of the child's stage, not every year. That Endline becomes the Baseline for the next stage.</p>
-<svg class="art grow" viewBox="0 0 960 300" role="img" aria-label="Timeline of classes 6 to 12 with three Endline points">
+const EL=t('Endline','એન્ડલાઇન');
+scene(13,`<div class="kicker a" ${d(0)}>${t('Endline at the end of each stage','દરેક તબક્કાના અંતે એન્ડલાઇન')} ${N}</div>
+<h2 class="a" ${d(.2)}>${t('Three stages: classes 6 to 8, 9 to 10 and 11 to 12','ત્રણ તબક્કા: ધોરણ 6 થી 8, 9 થી 10 અને 11 થી 12')}</h2>
+<p class="lead a" ${d(.4)}>${t("The Endline now comes at the end of the child's stage, not every year. That Endline becomes the Baseline for the next stage.",'હવે એન્ડલાઇન દર વર્ષે નહીં, બાળકના તબક્કાના અંતે આવે છે. એ એન્ડલાઇન આગલા તબક્કાની બેઝલાઇન બને છે.')}</p>
+<svg class="art grow" viewBox="0 0 960 300" role="img" aria-label="${t('Timeline of classes 6 to 12 with three Endline points','ધોરણ 6 થી 12 અને ત્રણ એન્ડલાઇન')}">
 <rect x="20" y="150" width="390" height="54" rx="27" fill="#e6f2ef"/><rect x="420" y="150" width="250" height="54" rx="27" fill="#e7f3f8"/><rect x="680" y="150" width="260" height="54" rx="27" fill="#f3ecfb"/>
-<text x="215" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#0E6B5C">Stage 1</text><text x="545" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#1f5fa8">Stage 2</text><text x="810" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#7a3cc2">Stage 3</text>
+<text x="215" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#0E6B5C">${t('Stage','તબક્કો')} 1</text><text x="545" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#1f5fa8">${t('Stage','તબક્કો')} 2</text><text x="810" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#7a3cc2">${t('Stage','તબક્કો')} 3</text>
 ${[6,7,8,9,10,11,12].map((c,i)=>{const x=[80,215,350,480,610,745,880][i];return `<g class="pop" ${d(.6+i*.15)}><circle cx="${x}" cy="177" r="21" fill="#fff" stroke="#0E6B5C" stroke-width="3"/><text x="${x}" y="184" text-anchor="middle" font-size="18" font-weight="800" fill="#0E6B5C">${c}</text></g>`}).join('')}
-${[[350,'Endline'],[610,'Endline'],[880,'Endline']].map((e,i)=>`<g class="pop" ${d(1.8+i*.3)}><path d="M${e[0]} 152 V112" stroke="#d4a017" stroke-width="3"/><rect x="${e[0]-48}" y="80" width="96" height="32" rx="16" fill="#d4a017"/><text x="${e[0]}" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${e[1]}</text></g>`).join('')}
+${[350,610,880].map((x,i)=>`<g class="pop" ${d(1.8+i*.3)}><path d="M${x} 152 V112" stroke="#d4a017" stroke-width="3"/><rect x="${x-52}" y="80" width="104" height="32" rx="16" fill="#d4a017"/><text x="${x}" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${EL}</text></g>`).join('')}
 <path class="draw" ${d(2.8)} d="M360 80 C390 40 450 40 470 140" fill="none" stroke="#7a3cc2" stroke-width="3" marker-end="url(#ap)"/><path class="draw" ${d(3)} d="M620 80 C650 40 720 40 740 140" fill="none" stroke="#7a3cc2" stroke-width="3" marker-end="url(#ap)"/>
-<text class="a" ${d(3.1)} x="560" y="34" text-anchor="middle" font-size="14" fill="#7a3cc2" font-weight="700">each Endline = next stage's Baseline</text>
+<text class="a" ${d(3.1)} x="560" y="34" text-anchor="middle" font-size="14" fill="#7a3cc2" font-weight="700">${t("each Endline = next stage's Baseline",'દરેક એન્ડલાઇન = આગલા તબક્કાની બેઝલાઇન')}</text>
 <defs><marker id="ap" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7a3cc2"/></marker></defs>
 <g class="walk">${kid(60,290,.62,true,'#d6457b',0,'bob')}</g></svg>
-<p class="small a" ${d(3.3)}>Children who left school, or whose class is not recorded, keep a yearly Endline between February and April.</p>`);
+<p class="small a" ${d(3.3)}>${t('Children who left school, or whose class is not recorded, keep a yearly Endline between February and April.','શાળા છોડી દીધેલાં કે જેમનું ધોરણ નોંધાયું નથી તેવાં બાળકોની એન્ડલાઇન દર વર્ષે ફેબ્રુઆરી થી એપ્રિલ વચ્ચે થાય છે.')}</p>`);
 
 /* 8. Exit */
-const EX=[['🏫','Changed school, out of area'],['🎓','Finished class 12'],['🧳','Family moved away'],['🎒','Dropped out'],['❓','Lost to follow-up'],['🎂','Older than 20'],['💍','Marriage'],['🕯️','Death'],['📝','Other']];
+const EX=[['🏫',t('Changed school, out of area','શાળા બદલી, વિસ્તાર બહાર')],['🎓',t('Finished class 12','ધોરણ 12 પૂરું')],['🧳',t('Family moved away','કુટુંબનું સ્થળાંતર')],['🎒',t('Dropped out','શાળા છોડી')],['❓',t('Lost to follow-up','સંપર્ક તૂટી ગયો')],['🎂',t('Older than 20','20 વર્ષથી મોટી ઉંમર')],['💍',t('Marriage','લગ્ન')],['🕯️',t('Death','મૃત્યુ')],['📝',t('Other','અન્ય')]];
 scene(11,`<div class="row grow" style="align-items:center;gap:3%">
-<div style="flex:.6;height:100%"><svg class="art" viewBox="0 0 300 340" role="img" aria-label="A child walking out of an open door">
+<div style="flex:.6;height:100%"><svg class="art" viewBox="0 0 300 340" role="img" aria-label="${t('A child walking out of an open door','ખુલ્લા દરવાજેથી બહાર જતું બાળક')}">
 <rect width="300" height="340" rx="20" fill="#f6f1e7"/><rect x="70" y="50" width="130" height="250" rx="4" fill="#8a5a33"/><rect x="80" y="60" width="110" height="240" fill="#fff8e6"/>
 <path d="M80 60 L150 80 V320 L80 300z" fill="#b07a46" class="a" ${d(.4)}/><circle cx="138" cy="200" r="4" fill="#d4a017"/>
 ${kid(230,312,1.15,true,'#0E6B5C',1,'a')}<path d="M0 312 H300" stroke="#c9b48c" stroke-width="4"/></svg></div>
-<div class="col"><div class="kicker a" ${d(0)}>Exit</div>
-<h2 class="a" ${d(.2)}>When a child leaves, the Exit form closes the programme and every planned visit stops</h2>
-<p class="lead a" ${d(.5)}>Staff pick one reason:</p>
+<div class="col"><div class="kicker a" ${d(0)}>${t('Exit','કાર્યક્રમમાંથી એક્ઝિટ')}</div>
+<h2 class="a" ${d(.2)}>${t('When a child leaves, the Exit form closes the programme and every planned visit stops','બાળક કાર્યક્રમ છોડે ત્યારે એક્ઝિટ ફોર્મ કાર્યક્રમ બંધ કરે છે અને આયોજિત બધી મુલાકાતો બંધ થાય છે')}</h2>
+<p class="lead a" ${d(.5)}>${t('Staff pick one reason:','સ્ટાફ એક કારણ પસંદ કરે છે:')}</p>
 <div class="chips">${EX.map((e,i)=>`<span class="chip a" ${d(.8+i*.12)}><i style="background:#e6f2ef">${e[0]}</i>${e[1]}</span>`).join('')}</div>
-<p class="small a" ${d(2.2)} style="margin-top:10px">Children who turn 20 should be exited, so they stop showing in due lists.</p></div></div>`);
+<p class="small a" ${d(2.2)} style="margin-top:10px">${t('Children who turn 20 should be exited, so they stop showing in due lists.','20 વર્ષનાં થાય તે બાળકોને એક્ઝિટ કરવાં, જેથી તેઓ બાકી કામની યાદીમાં ન દેખાય.')}</p></div></div>`);
 
 /* 9. What staff and managers see */
-const dc=[['Severe','anaemia','Due','#EBF8E7'],['Severe','anaemia','Overdue','#F8E7F1'],['All','referrals','','#E7F3F8'],['Moderate','anaemia','Due','#EBF8E7'],['Addiction','','Overdue','#F8E7F1'],['Mental','health','','#E7F3F8']];
-scene(12,`<div class="kicker a" ${d(0)}>What staff and managers see</div>
-<h2 class="a" ${d(.2)}>On the phone: today's work. On the computer: progress reports.</h2>
+const DUE=t('Due','કરવાનું'), LATE=t('Overdue','મોડું'), AN=t('anaemia','એનિમિયા');
+const dc=[[t('Severe','ગંભીર'),AN,DUE,'#EBF8E7'],[t('Severe','ગંભીર'),AN,LATE,'#F8E7F1'],[t('All','બધા'),t('referrals','રેફરલ'),'','#E7F3F8'],[t('Moderate','મધ્યમ'),AN,DUE,'#EBF8E7'],[t('Addiction','વ્યસન'),'',LATE,'#F8E7F1'],[t('Mental','માનસિક'),t('health','આરોગ્ય'),'','#E7F3F8']];
+scene(12,`<div class="kicker a" ${d(0)}>${t('What staff and managers see','સ્ટાફ અને મેનેજર શું જુએ છે')}</div>
+<h2 class="a" ${d(.2)}>${t("On the phone: today's work. On the computer: progress reports.",'ફોન પર: આજનું કામ. કમ્પ્યુટર પર: પ્રગતિના રિપોર્ટ.')}</h2>
 <div class="row grow">
 <div class="card col a" ${d(.5)} style="display:flex;gap:12px;align-items:center">
-<svg viewBox="0 0 220 400" style="height:100%;max-height:100%;flex:none;width:auto">${phone(10,0,200,400,`<rect width="182" height="36" fill="#0E6B5C"/><text x="12" y="23" fill="#fff" font-size="13" font-weight="700">Referral dashboard</text>
-${dc.map((c,i)=>`<g class="pop" ${d(.9+i*.15)}><rect x="${8+(i%2)*86}" y="${46+Math.floor(i/2)*100}" width="80" height="90" rx="8" fill="${c[3]}"/><text x="${16+(i%2)*86}" y="${64+Math.floor(i/2)*100}" font-size="11" font-weight="700" fill="#1f2933">${c[0]}</text><text x="${16+(i%2)*86}" y="${77+Math.floor(i/2)*100}" font-size="11" font-weight="700" fill="#1f2933">${c[1]}</text><text x="${16+(i%2)*86}" y="${90+Math.floor(i/2)*100}" font-size="9.5" font-weight="700" fill="${c[2]=='Due'?'#2e9e57':'#c0392b'}">${c[2]}</text>${kid(64+(i%2)*86,132+Math.floor(i/2)*100,.32,i%2==0,'#7a3cc2',i)}</g>`).join('')}`)}</svg>
-<div><b>Referral dashboard on the phone <span class="new">2026</span></b><p class="small">Tap a Due or Overdue card and the child's form opens straight away. Filter by place, visit date, parent names, referral reason, gender and class.</p></div></div>
+<svg viewBox="0 0 220 400" style="height:100%;max-height:100%;flex:none;width:auto">${phone(10,0,200,400,`<rect width="182" height="36" fill="#0E6B5C"/><text x="12" y="23" fill="#fff" font-size="13" font-weight="700">${t('Referral dashboard','રેફરલ ડેશબોર્ડ')}</text>
+${dc.map((c,i)=>`<g class="pop" ${d(.9+i*.15)}><rect x="${8+(i%2)*86}" y="${46+Math.floor(i/2)*100}" width="80" height="90" rx="8" fill="${c[3]}"/><text x="${16+(i%2)*86}" y="${64+Math.floor(i/2)*100}" font-size="11" font-weight="700" fill="#1f2933">${c[0]}</text><text x="${16+(i%2)*86}" y="${77+Math.floor(i/2)*100}" font-size="11" font-weight="700" fill="#1f2933">${c[1]}</text><text x="${16+(i%2)*86}" y="${90+Math.floor(i/2)*100}" font-size="9.5" font-weight="700" fill="${c[2]==DUE?'#2e9e57':'#c0392b'}">${c[2]}</text>${kid(64+(i%2)*86,132+Math.floor(i/2)*100,.32,i%2==0,'#7a3cc2',i)}</g>`).join('')}`)}</svg>
+<div><b>${t('Referral dashboard on the phone','ફોન પર રેફરલ ડેશબોર્ડ')} ${N}</b><p class="small">${t("Tap a Due or Overdue card and the child's form opens straight away. Filter by place, visit date, parent names, referral reason, gender and class.",'"કરવાનું" કે "મોડું" કાર્ડ દબાવો, બાળકનું ફોર્મ તરત ખૂલે છે. જગ્યા, મુલાકાતની તારીખ, માતા-પિતાનું નામ, રેફરલનું કારણ, લિંગ અને ધોરણ પ્રમાણે ફિલ્ટર કરો.')}</p></div></div>
 <div class="card col a" ${d(1.1)} style="display:flex;flex-direction:column">
-<svg viewBox="0 0 360 210" style="flex:1;min-height:0" role="img" aria-label="A laptop showing charts"><rect x="40" y="10" width="280" height="170" rx="10" fill="#1f2933"/><rect x="50" y="20" width="260" height="150" fill="#fff"/>
+<svg viewBox="0 0 360 210" style="flex:1;min-height:0" role="img" aria-label="${t('A laptop showing charts','ચાર્ટ બતાવતું લેપટોપ')}"><rect x="40" y="10" width="280" height="170" rx="10" fill="#1f2933"/><rect x="50" y="20" width="260" height="150" fill="#fff"/>
 ${[40,70,55,95,80,110].map((hh,i)=>`<rect class="pop" ${d(1.4+i*.1)} x="${70+i*24}" y="${150-hh}" width="16" height="${hh}" rx="3" fill="${['#0E6B5C','#7fb8ad','#0E6B5C','#7fb8ad','#0E6B5C','#d4a017'][i]}"/>`).join('')}
 <circle cx="262" cy="80" r="34" fill="#2e9e57"/><path d="M262 80 V46 A34 34 0 0 1 294 92z" fill="#e0a526"/><path d="M262 80 L294 92 A34 34 0 0 1 280 109z" fill="#c0392b"/>
 <path d="M20 180 H340 L325 196 H35z" fill="#44515b"/></svg>
-<b>Reports on the web (Metabase)</b><p class="small" style="margin:.3em 0 0"><b>Student Progress</b>: who stayed, anaemia first and latest, each child's whole journey, printable.<br><b>Programme Reports</b>: sickle cell, medical problems, long illness, referrals.<br><b>Data quality</b>: possible duplicates, records to fix, who synced.</p></div></div>`);
+<b>${t('Reports on the web (Metabase)','વેબ પર રિપોર્ટ (Metabase)')}</b><p class="small" style="margin:.3em 0 0">${t("<b>Student Progress</b>: who stayed, anaemia first and latest, each child's whole journey, printable.<br><b>Programme Reports</b>: sickle cell, medical problems, long illness, referrals.<br><b>Data quality</b>: possible duplicates, records to fix, who synced.",'<b>Student Progress</b>: કોણ ટકી રહ્યું, પહેલું અને છેલ્લું એનિમિયા પરિણામ, દરેક બાળકની આખી સફર, છાપી શકાય.<br><b>Programme Reports</b>: સિકલ સેલ, તબીબી સમસ્યાઓ, લાંબી બીમારી, રેફરલ.<br><b>Data quality</b>: શક્ય ડુપ્લિકેટ, સુધારવાના રેકોર્ડ, કોણે સિંક કર્યું.')}</p></div></div>`);
 
 /* 10. Whole loop */
-const ST=[['Register',I.person],['Enrol',I.bag],['Baseline',I.drop],['Follow-ups',I.hosp],['Endline',I.grow],['Exit',I.door]];
-scene(11,`<div class="kicker a" ${d(0)}>The whole journey in one picture</div>
-<h2 class="a" ${d(.2)}>One child, from the first day to the last</h2>
-<svg class="art grow" viewBox="0 0 1000 300" role="img" aria-label="Register, Enrol, Baseline, Follow-ups, Endline, Exit">
+const ST=[[t('Register','નોંધણી'),I.person],[t('Enrol','એનરોલ'),I.bag],[t('Baseline','બેઝલાઇન'),I.drop],[t('Follow-ups','ફોલો-અપ'),I.hosp],[EL,I.grow],[t('Exit','એક્ઝિટ'),I.door]];
+scene(11,`<div class="kicker a" ${d(0)}>${t('The whole journey in one picture','આખી સફર એક ચિત્રમાં')}</div>
+<h2 class="a" ${d(.2)}>${t('One child, from the first day to the last','એક બાળક, પહેલા દિવસથી છેલ્લા દિવસ સુધી')}</h2>
+<svg class="art grow" viewBox="0 0 1000 300" role="img" aria-label="${ST.map(s=>s[0]).join(', ')}">
 ${[0,1,2,3,4].map(i=>`<path class="draw" ${d(.5+i*.35)} d="M${142+i*164} 150 L${202+i*164} 150" stroke="#0E6B5C" stroke-width="5" marker-end="url(#aw)"/>`).join('')}
 ${ST.map((s,i)=>`<g class="pop" ${d(.3+i*.35)}><circle cx="${90+i*164}" cy="150" r="58" fill="${i==3?'#d4a017':i==5?'#5b6770':'#0E6B5C'}"/><foreignObject x="${66+i*164}" y="104" width="48" height="48">${s[1].replace('class="ic"','width="48" height="48"')}</foreignObject><text x="${90+i*164}" y="182" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">${s[0]}</text></g>`).join('')}
-<path class="draw" ${d(2.5)} d="M560 208 C600 290 440 290 480 208" fill="none" stroke="#d4a017" stroke-width="4"/><text class="a" ${d(2.7)} x="520" y="296" text-anchor="middle" font-size="16" fill="#8a6a10" font-weight="700">repeat while the problem lasts</text>
-<path class="draw" ${d(2.9)} d="M746 92 C700 20 440 20 418 92" fill="none" stroke="#7a3cc2" stroke-width="4" marker-end="url(#av)"/><text class="a" ${d(3.1)} x="582" y="28" text-anchor="middle" font-size="16" fill="#7a3cc2" font-weight="700">Endline = next stage's Baseline</text>
+<path class="draw" ${d(2.5)} d="M560 208 C600 290 440 290 480 208" fill="none" stroke="#d4a017" stroke-width="4"/><text class="a" ${d(2.7)} x="520" y="296" text-anchor="middle" font-size="16" fill="#8a6a10" font-weight="700">${t('repeat while the problem lasts','સમસ્યા રહે ત્યાં સુધી ફરી ફરી')}</text>
+<path class="draw" ${d(2.9)} d="M746 92 C700 20 440 20 418 92" fill="none" stroke="#7a3cc2" stroke-width="4" marker-end="url(#av)"/><text class="a" ${d(3.1)} x="582" y="28" text-anchor="middle" font-size="16" fill="#7a3cc2" font-weight="700">${t("Endline = next stage's Baseline",'એન્ડલાઇન = આગલા તબક્કાની બેઝલાઇન')}</text>
 <defs><marker id="aw" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#0E6B5C"/></marker><marker id="av" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7a3cc2"/></marker></defs></svg>
-<p class="small a" ${d(3.4)} style="text-align:center">Avni plans each next visit by itself, so staff only need to open the app and do what is due today.</p>`);
+<p class="small a" ${d(3.4)} style="text-align:center">${t('Avni plans each next visit by itself, so staff only need to open the app and do what is due today.','અવની આગલી દરેક મુલાકાત જાતે નક્કી કરે છે, એટલે સ્ટાફે ફક્ત એપ ખોલીને આજનું બાકી કામ કરવાનું છે.')}</p>`);
+}
 
 /* ---------- player ---------- */
 const stage=document.getElementById('stage'), dots=document.getElementById('dots');
-stage.innerHTML=S.map((s,i)=>`<section class="scene" aria-label="Scene ${i+1} of ${S.length}">${s.h}</section>`).join('');
-stage.querySelectorAll('[data-d]').forEach(e=>e.style.setProperty('--d',e.dataset.d));
-dots.innerHTML=S.map((_,i)=>`<i data-i="${i}" title="Scene ${i+1}"><b></b></i>`).join('');
-const scenes=[...stage.children], reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let cur=-1, playing=!reduce, timer=null;
-function go(i){i=(i+S.length)%S.length;if(cur>=0)scenes[cur].classList.remove('on');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scenes=[], cur=-1, playing=!reduce, timer=null, voice=false;
+const audio=new Audio(); audio.preload='auto';
+const next=ms=>{clearTimeout(timer);if(playing)timer=setTimeout(()=>go(cur+1),ms)};
+function speak(){audio.pause();if(!voice)return;audio.src=`audio/${L}/s${cur+1}.m4a`;audio.play().catch(()=>{})}
+audio.onloadedmetadata=()=>{if(voice&&isFinite(audio.duration))document.documentElement.style.setProperty('--t',(audio.duration+1)+'s')};
+audio.onended=()=>{if(voice)next(1000)};
+audio.onerror=()=>{if(voice)next(S[cur].t*1000)};
+function voiceLabel(){const b=document.getElementById('voice');b.textContent=voice?t('🔊 Voice on','🔊 અવાજ ચાલુ'):t('🔈 Voice','🔈 અવાજ');b.setAttribute('aria-pressed',voice)}
+function render(){build();
+ document.documentElement.lang=L=='gu'?'gu':'en';
+ document.title=t('How the SEWA Rural Adolescent Health programme works in Avni','સેવા રૂરલ કિશોર આરોગ્ય કાર્યક્રમ અવનીમાં કેવી રીતે ચાલે છે');
+ document.getElementById('hTitle').textContent=t('SEWA Rural Adolescent Health programme','સેવા રૂરલ કિશોર આરોગ્ય કાર્યક્રમ');
+ document.getElementById('hSub').textContent=t('on the Avni app','અવની એપ પર');
+ document.getElementById('cap').innerHTML=t(`Use ← → to move and space to pause. ${N} marks what changes in the 2026 version of the app.`,`← → થી આગળ-પાછળ જાઓ, space થી રોકો. ${N} નિશાન 2026ની એપમાં થયેલા ફેરફાર બતાવે છે.`);
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
+ stage.innerHTML=S.map((s,i)=>`<section class="scene" aria-label="${t('Scene','દૃશ્ય')} ${i+1} / ${S.length}">${s.h}</section>`).join('');
+ stage.querySelectorAll('[data-d]').forEach(e=>e.style.setProperty('--d',e.dataset.d));
+ dots.innerHTML=S.map((_,i)=>`<i data-i="${i}" title="${t('Scene','દૃશ્ય')} ${i+1}"><b></b></i>`).join('');
+ scenes=[...stage.children];}
+function playLabel(){document.getElementById('play').textContent=playing?t('❚❚ Pause','❚❚ રોકો'):t('▶ Play','▶ ચલાવો')}
+function go(i){i=(i+S.length)%S.length;if(cur>=0&&scenes[cur])scenes[cur].classList.remove('on');
  scenes[i].querySelectorAll('.a,.pop,.draw').forEach(e=>{e.style.animation='none';e.getBoundingClientRect();e.style.animation=''});
  cur=i;scenes[i].classList.add('on');
  [...dots.children].forEach((dt,j)=>{dt.className=j<i?'done':j==i?'cur':'';const b=dt.firstChild;b.style.animation='none';b.getBoundingClientRect();b.style.animation=''});
  document.documentElement.style.setProperty('--t',S[i].t+'s');document.getElementById('num').textContent=(i+1)+' / '+S.length;
- clearTimeout(timer);if(playing)timer=setTimeout(()=>go(cur+1),S[i].t*1000)}
-function setPlay(p){playing=p;document.body.classList.toggle('playing',p);document.getElementById('play').textContent=p?'❚❚ Pause':'▶ Play';clearTimeout(timer);if(p)timer=setTimeout(()=>go(cur+1),S[cur].t*1000)}
+ if(voice){clearTimeout(timer);speak()}else next(S[i].t*1000)}
+function setPlay(p){playing=p;document.body.classList.toggle('playing',p);playLabel();clearTimeout(timer);
+ if(voice){if(p){audio.ended?go(cur+1):audio.play().catch(()=>{})}else audio.pause();return}
+ if(p)timer=setTimeout(()=>go(cur+1),S[cur].t*1000)}
+function setLang(l){if(l==L)return;L=l;try{localStorage.setItem('sewaFlowLang',l)}catch(e){}
+ const u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u);const keep=cur;cur=-1;render();playLabel();voiceLabel();go(keep)}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
 document.getElementById('play').onclick=()=>setPlay(!playing);
-dots.onclick=e=>{const t=e.target.closest('i');if(t)go(+t.dataset.i)};
-addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(cur+1);else if(e.key=='ArrowLeft')go(cur-1);else if(e.key==' '){e.preventDefault();setPlay(!playing)}});
-document.body.classList.toggle('playing',playing);go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));if(!playing)setPlay(false);
+document.getElementById('voice').onclick=()=>{voice=!voice;voiceLabel();if(voice){if(!playing)setPlay(true);go(cur)}else{audio.pause();go(cur)}};
+fetch('audio/manifest.json').then(r=>{if(r.ok){const b=document.getElementById('voice');b.hidden=false;voiceLabel()}}).catch(()=>{});
+dots.onclick=e=>{const x=e.target.closest('i');if(x)go(+x.dataset.i)};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button'))return;if(e.key=='ArrowRight')go(cur+1);else if(e.key=='ArrowLeft')go(cur-1);else if(e.key==' '){e.preventDefault();setPlay(!playing)}});
+render();document.body.classList.toggle('playing',playing);playLabel();go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));if(!playing)setPlay(false);
 addEventListener('beforeprint',()=>scenes.forEach(s=>s.classList.add('on')));
 </script></body></html>
