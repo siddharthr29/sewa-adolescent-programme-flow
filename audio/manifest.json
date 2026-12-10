@@ -1,0 +1,33 @@
+{
+ "model": "bulbul:v3",
+ "speakers": {
+  "en": "priya",
+  "gu": "priya"
+ },
+ "files": {
+  "en": [
+   "s1.m4a",
+   "s2.m4a",
+   "s3.m4a",
+   "s4.m4a",
+   "s5.m4a",
+   "s6.m4a",
+   "s7.m4a",
+   "s8.m4a",
+   "s9.m4a",
+   "s10.m4a"
+  ],
+  "gu": [
+   "s1.m4a",
+   "s2.m4a",
+   "s3.m4a",
+   "s4.m4a",
+   "s5.m4a",
+   "s6.m4a",
+   "s7.m4a",
+   "s8.m4a",
+   "s9.m4a",
+   "s10.m4a"
+  ]
+ }
+}
