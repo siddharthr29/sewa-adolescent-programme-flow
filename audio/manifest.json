@@ -1,11 +1,11 @@
 {
  "model": "bulbul:v3",
  "speakers": {
-  "en": "priya",
-  "gu": "priya"
+  "gu": "kavya",
+  "hi": "kavya"
  },
  "files": {
-  "en": [
+  "gu": [
    "s1.m4a",
    "s2.m4a",
    "s3.m4a",
@@ -17,7 +17,7 @@
    "s9.m4a",
    "s10.m4a"
   ],
-  "gu": [
+  "hi": [
    "s1.m4a",
    "s2.m4a",
    "s3.m4a",

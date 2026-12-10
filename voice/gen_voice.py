@@ -7,8 +7,9 @@ Request shape follows Sarvam's text-to-speech docs; not verified against a live 
 import base64, io, json, os, re, subprocess, sys, time, urllib.error, urllib.request, wave
 KEY = os.environ.get('SARVAM_API_KEY') or sys.exit('Set SARVAM_API_KEY')
 MODEL = os.environ.get('SARVAM_MODEL', 'bulbul:v3')
-SPK = {'en': os.environ.get('SARVAM_SPEAKER_EN', 'priya'), 'gu': os.environ.get('SARVAM_SPEAKER_GU', 'priya')}
-CODE = {'en': 'en-IN', 'gu': 'gu-IN'}
+LANGS = os.environ.get('LANGS', 'gu,hi').split(',')  # voice only for these (user: Gujarati + Hindi, no English)
+SPK = {l: os.environ.get(f'SARVAM_SPEAKER_{l.upper()}', 'kavya') for l in LANGS}
+CODE = {'en': 'en-IN', 'gu': 'gu-IN', 'hi': 'hi-IN'}
 MAXC = 450  # keep each request under the per-call text limit
 
 def chunks(text):
@@ -22,7 +23,7 @@ def chunks(text):
 
 def tts(text, lang):
     body = json.dumps({'text': text, 'target_language_code': CODE[lang], 'speaker': SPK[lang], 'model': MODEL,
-                       'pace': 0.95, 'speech_sample_rate': 22050}).encode()
+                       'pace': float(os.environ.get('SARVAM_PACE', '1.0')), 'temperature': float(os.environ.get('SARVAM_TEMP', '0.7')), 'speech_sample_rate': 24000}).encode()
     req = urllib.request.Request('https://api.sarvam.ai/text-to-speech', body,
                                  {'api-subscription-key': KEY, 'Content-Type': 'application/json'})
     try:
@@ -39,10 +40,11 @@ def join_wavs(blobs, out):
                 w.writeframes(r.readframes(r.getnframes()))
 
 N = json.load(open('voice/narration.json'))
-assert len(N['en']) == len(N['gu']) == 10
-assert all(len(c) <= MAXC for l in N for t in N[l] for c in chunks(t)), 'a sentence is longer than the limit'
+assert all(len(N[l]) == 10 for l in LANGS)
+assert all(len(c) <= MAXC for l in LANGS for t in N[l] for c in chunks(t)), 'a sentence is longer than the limit'
 manifest = {}
-for lang, texts in N.items():
+for lang in LANGS:
+    texts = N[lang]
     os.makedirs(f'audio/{lang}', exist_ok=True)
     for i, text in enumerate(texts, 1):
         blobs = []
@@ -50,7 +52,7 @@ for lang, texts in N.items():
             blobs.append(tts(c, lang)); time.sleep(1.0)
         wav = f'audio/{lang}/s{i}.wav'; m4a = f'audio/{lang}/s{i}.m4a'
         join_wavs(blobs, wav)
-        subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aac', '-b', '64000', wav, m4a], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', 'volume=-1.5dB', '-c:a', 'aac', '-b:a', '80k', m4a], check=True)
         os.remove(wav)
         manifest.setdefault(lang, []).append(f's{i}.m4a'); print(lang, i, 'ok', flush=True)
 json.dump({'model': MODEL, 'speakers': SPK, 'files': manifest}, open('audio/manifest.json', 'w'), indent=1)

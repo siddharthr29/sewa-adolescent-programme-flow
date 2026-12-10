@@ -7,7 +7,7 @@
 <meta name="description" content="An illustrated walk-through of the SEWA Rural Adolescent Health programme in the Avni app: register, enrol, Baseline, follow-ups, Endline and exit.">
 <style>
 :root{--g:#0E6B5C;--g2:#7fb8ad;--g3:#e6f2ef;--ink:#1f2933;--mute:#5b6770;--sev:#c0392b;--mod:#e0a526;--ok:#2e9e57;--pu:#7a3cc2;--sky:#eaf6fb;--skin:#c98b5e;--skin2:#a86f48}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b3d35;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati","Gujarati Sangam MN",Shruti,Arial,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b3d35;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati","Gujarati Sangam MN",Shruti,"Noto Sans Devanagari","Kohinoor Devanagari",Arial,sans-serif;color:var(--ink)}
 .wrap{max-width:1240px;margin:0 auto;padding:14px}
 .brand{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:8px 18px;margin-bottom:10px;gap:12px}
 .brand img{display:block;height:clamp(34px,4.5vw,56px);width:auto}.brand img:first-child{height:clamp(46px,6vw,76px)}
@@ -78,7 +78,7 @@ svg{display:block}
 @media print{body{background:#fff}.bar,.cap{display:none}.stage{box-shadow:none;aspect-ratio:auto}.scene{position:relative;opacity:1;page-break-after:always;height:100vh}.a,.pop,.draw{opacity:1;transform:none;stroke-dashoffset:0}}
 </style></head><body>
 <div class="wrap">
-<header class="brand"><img src="assets/sewa-rural-logo.png" alt="SEWA Rural"><div class="mid"><b id="hTitle" style="color:var(--ink)">SEWA Rural Adolescent Health programme</b><br><span id="hSub">on the Avni app</span><div class="lang" role="group" aria-label="Language / ભાષા"><button data-l="en" aria-pressed="true">English</button><button data-l="gu" aria-pressed="false" lang="gu">ગુજરાતી</button></div></div><img src="assets/avni-logo.png" alt="Avni"></header>
+<header class="brand"><img src="assets/sewa-rural-logo.png" alt="SEWA Rural"><div class="mid"><b id="hTitle" style="color:var(--ink)">SEWA Rural Adolescent Health programme</b><br><span id="hSub">on the Avni app</span><div class="lang" role="group" aria-label="Language / ભાષા"><button data-l="en" aria-pressed="true">English</button><button data-l="gu" aria-pressed="false" lang="gu">ગુજરાતી</button><button data-l="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div><img src="assets/avni-logo.png" alt="Avni"></header>
 <div class="stage" id="stage"></div>
 <div class="bar"><button id="prev" aria-label="Previous scene">◀</button><button id="play" aria-label="Play or pause">❚❚ Pause</button><button id="next" aria-label="Next scene">▶</button><button id="voice" aria-pressed="false" hidden>🔈 Voice</button><div class="dots" id="dots"></div><span id="num"></span></div>
 <div class="cap" id="cap"></div>
@@ -135,9 +135,58 @@ const I={
 };
 const d=i=>`data-d="${i}"`;
 const S=[];const scene=(t,h)=>S.push({t,h});
-let L=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('sewaFlowLang')||'en')=='gu'?'gu':'en';
-const t=(en,gu)=>L=='gu'?gu:en;
+let L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('sewaFlowLang')||'en'; if(!['en','gu','hi'].includes(L))L='en';
 const N=`<span class="new">2026</span>`;
+const HI={
+'SEWA Rural · Jhagadia · Adolescent Health':'सेवा रूरल · झगड़िया · किशोर स्वास्थ्य',
+'How the programme works in the Avni app':'अवनी ऐप में कार्यक्रम कैसे चलता है',
+"Every year, field staff visit each school, boarding school and village. They check every child's health, follow up the children who need care, and the app plans each next visit by itself.":'हर साल फ़ील्ड स्टाफ़ हर स्कूल, आश्रमशाला और गाँव जाता है। वे हर बच्चे की सेहत जाँचते हैं, जिन बच्चों को देखभाल चाहिए उनका फ़ॉलो-अप करते हैं, और अगली हर मुलाक़ात ऐप ख़ुद तय करता है।',
+'Anaemia':'एनीमिया','Growth':'लंबाई-वज़न','Sickle cell':'सिकल सेल','Periods':'माहवारी',
+'A field worker with a phone in front of a school, with children':'स्कूल के सामने फ़ोन के साथ फ़ील्ड कार्यकर्ता और बच्चे',
+'Where the children are':'बच्चे कहाँ हैं',
+'Each child belongs to one place: a school, a boarding school or a village':'हर बच्चा एक ही जगह से जुड़ा होता है: स्कूल, आश्रमशाला या गाँव',
+'A field worker sees only the places in their own area. Out-of-school follow-ups are only for children who live in a village.':'फ़ील्ड कार्यकर्ता को सिर्फ़ अपने इलाक़े की जगहें दिखती हैं। स्कूल छोड़ चुके बच्चों का फ़ॉलो-अप सिर्फ़ गाँव में रहने वाले बच्चों के लिए होता है।',
+'School':'स्कूल','Day school students':'रोज़ स्कूल जाने वाले विद्यार्थी','Boarding school':'आश्रमशाला','Ashram and hostel students':'आश्रम और हॉस्टल के विद्यार्थी','Village':'गाँव','Children at home, including those who left school':'घर पर रहने वाले बच्चे, स्कूल छोड़ चुके बच्चों समेत',
+'New student?':'नया विद्यार्थी?','Name, birth date, gender':'नाम, जन्म तिथि, लिंग','Mother and father name':'माता और पिता का नाम','School or village':'स्कूल या गाँव','Caste, religion, phone':'जाति, धर्म, फ़ोन',
+'Registration form on a phone':'फ़ोन पर पंजीकरण फ़ॉर्म','Registration':'पंजीकरण','Yes':'हाँ','No':'नहीं',
+'Register and enrol':'पंजीकरण और एनरोलमेंट',
+'Register a child once, then enrol them in the Adolescent programme':'बच्चे का पंजीकरण एक ही बार करें, फिर उसे किशोर कार्यक्रम में एनरोल करें',
+[`The first question <b>New student?</b> ${N} decides what comes next.`]:`पहला सवाल <b>नया विद्यार्थी?</b> ${N} तय करता है कि आगे क्या होगा।`,
+'<b>Yes, a new student</b> → the app plans a <b>Baseline</b> health check straight away.':'<b>हाँ, नया विद्यार्थी</b> → ऐप तुरंत <b>बेसलाइन</b> स्वास्थ्य जाँच तय कर देता है।',
+"<b>No, already with us</b> → no new Baseline. The child's last <b>Endline</b> counts as the Baseline for the next stage.":'<b>नहीं, पहले से हमारे साथ</b> → नई बेसलाइन नहीं। बच्चे की आख़िरी <b>एंडलाइन</b> ही अगले चरण की बेसलाइन मानी जाती है।',
+[`★ new in ${N}. Every form now ends with the name of the field worker who filled it.`]:`★ ${N} में नया। अब हर फ़ॉर्म के अंत में फ़ॉर्म भरने वाले फ़ील्ड कार्यकर्ता का नाम आता है।`,
+'Haemoglobin':'हीमोग्लोबिन','severe, moderate or normal':'गंभीर, मध्यम या सामान्य','Height and weight':'लंबाई और वज़न','thin for age or not':'उम्र के हिसाब से दुबला या नहीं','Sickle cell test':'सिकल सेल जाँच','trait or disease':'ट्रेट या बीमारी','missed school, pads or old cloth':'स्कूल से छुट्टी, पैड या पुराना कपड़ा','Addiction':'नशा','tobacco, gutkha, other':'तंबाकू, गुटखा, अन्य','Learning and behaviour':'पढ़ाई और व्यवहार','slow learning, delay':'धीमी पढ़ाई, विकास में देरी','Going to school':'स्कूल जाता है?','or dropped out':'या स्कूल छोड़ दिया','Medical problems':'स्वास्थ्य समस्याएँ','eyes, ears, teeth, skin, long illness':'आँख, कान, दाँत, त्वचा, लंबी बीमारी',
+'The Baseline health check':'बेसलाइन स्वास्थ्य जाँच','One visit checks the whole child':'एक मुलाक़ात में पूरे बच्चे की जाँच',
+[`The app checks values as they are typed, so a wrong haemoglobin, height or weight is caught on the spot ${N}.`]:`ऐप लिखते समय ही आँकड़े जाँचता है, इसलिए ग़लत हीमोग्लोबिन, लंबाई या वज़न तुरंत पकड़ में आ जाता है ${N}।`,
+[`A "Yes" to any medical problem fills in the referral reason for you; staff can add more ${N}. Advice points appear for a thin child or for old cloth.`]:`किसी भी स्वास्थ्य समस्या पर "हाँ" कहने से रेफ़रल का कारण अपने आप भर जाता है; स्टाफ़ और कारण जोड़ सकता है ${N}। दुबले बच्चे या पुराने कपड़े के लिए सलाह के बिंदु दिखते हैं।`,
+', then monthly':', फिर हर महीने','after 6 months':'6 महीने बाद','after 1 month':'1 महीने बाद','Severe anaemia':'गंभीर एनीमिया','Hb below 8':'Hb 8 से कम','every month':'हर महीने','Moderate anaemia':'मध्यम एनीमिया','Hb 8 to 10.9':'Hb 8 से 10.9','every 3 months':'हर 3 महीने','Severe malnutrition':'गंभीर कुपोषण','very thin for age':'उम्र के हिसाब से बहुत दुबला','Sickle cell disease':'सिकल सेल बीमारी','test shows disease':'जाँच में बीमारी आए','Long illness':'लंबी बीमारी','referred for it':'उसके लिए रेफ़र किया हो','Missing school in periods':'माहवारी में स्कूल से छुट्टी','stays home':'घर पर रहती है','Period hygiene':'माहवारी स्वच्छता','uses old cloth':'पुराना कपड़ा इस्तेमाल करे','once, after 3 months':'एक बार, 3 महीने बाद','any addiction':'कोई भी नशा','Out of school':'स्कूल से बाहर','left school, lives in a village':'स्कूल छोड़ा, गाँव में रहता है','now':'अभी','Mental health':'मानसिक स्वास्थ्य','learning or behaviour':'पढ़ाई या व्यवहार की तकलीफ़',
+'The Baseline plans the follow-ups':'बेसलाइन फ़ॉलो-अप तय करती है','Each problem found opens its own follow-up visit, on its own clock':'मिली हर समस्या के लिए अलग फ़ॉलो-अप मुलाक़ात, अपने समय पर','if ':'अगर ',
+'Monthly follow-ups stop after three per year. All of them stop when the child leaves the programme.':'हर महीने वाले फ़ॉलो-अप साल में तीन के बाद रुक जाते हैं। बच्चा कार्यक्रम छोड़े तो सब रुक जाते हैं।',
+'Anaemia: the next visit follows the latest Hb':'एनीमिया: अगली मुलाक़ात आख़िरी Hb के हिसाब से','Red every month, amber every three months, green stops':'लाल हर महीने, पीला हर तीन महीने, हरा बंद','Three anaemia bands with a child moving between them':'एनीमिया के तीन रंग',
+'Severe':'गंभीर','Follow-up every month':'फ़ॉलो-अप हर महीने','Moderate':'मध्यम','Follow-up every 3 months':'फ़ॉलो-अप हर 3 महीने','Normal':'सामान्य','Hb 11 or more':'Hb 11 या ज़्यादा','No follow-up, check at Endline':'फ़ॉलो-अप नहीं, एंडलाइन में जाँच','gets better → fewer visits':'सुधार → कम मुलाक़ातें','gets worse → more visits':'बिगड़े → ज़्यादा मुलाक़ातें',
+'A child moves between colours as each new Hb comes in, and the app changes the visit plan to match.':'हर नए Hb के साथ बच्चे का रंग बदलता है, और ऐप उसी हिसाब से मुलाक़ात की योजना बदल देता है।',
+'Endline':'एंडलाइन','Endline at the end of each stage':'हर चरण के अंत में एंडलाइन','Three stages: classes 6 to 8, 9 to 10 and 11 to 12':'तीन चरण: कक्षा 6 से 8, 9 से 10 और 11 से 12',
+"The Endline now comes at the end of the child's stage, not every year. That Endline becomes the Baseline for the next stage.":'अब एंडलाइन हर साल नहीं, बच्चे के चरण के अंत में आती है। वही एंडलाइन अगले चरण की बेसलाइन बनती है।',
+'Timeline of classes 6 to 12 with three Endline points':'कक्षा 6 से 12 और तीन एंडलाइन','Stage':'चरण',"each Endline = next stage's Baseline":'हर एंडलाइन = अगले चरण की बेसलाइन',
+'Children who left school, or whose class is not recorded, keep a yearly Endline between February and April.':'जिन बच्चों ने स्कूल छोड़ दिया है या जिनकी कक्षा दर्ज नहीं है, उनकी एंडलाइन हर साल फ़रवरी से अप्रैल के बीच होती है।',
+'Changed school, out of area':'स्कूल बदला, इलाक़े से बाहर','Finished class 12':'कक्षा 12 पूरी','Family moved away':'परिवार कहीं और चला गया','Dropped out':'स्कूल छोड़ दिया','Lost to follow-up':'संपर्क टूट गया','Older than 20':'20 साल से ज़्यादा उम्र','Marriage':'शादी','Death':'मृत्यु','Other':'अन्य',
+'A child walking out of an open door':'खुले दरवाज़े से बाहर जाता बच्चा','Exit':'एग्ज़िट',
+'When a child leaves, the Exit form closes the programme and every planned visit stops':'बच्चा कार्यक्रम छोड़े तो एग्ज़िट फ़ॉर्म कार्यक्रम बंद करता है और तय सभी मुलाक़ातें रुक जाती हैं',
+'Staff pick one reason:':'स्टाफ़ एक कारण चुनता है:','Children who turn 20 should be exited, so they stop showing in due lists.':'20 साल के हो चुके बच्चों को एग्ज़िट करें, ताकि वे बाक़ी काम की सूची में न दिखें।',
+'Due':'करना है','Overdue':'देर हो गई','anaemia':'एनीमिया','All':'सभी','referrals':'रेफ़रल','Mental':'मानसिक','health':'स्वास्थ्य',
+'What staff and managers see':'स्टाफ़ और मैनेजर क्या देखते हैं',"On the phone: today's work. On the computer: progress reports.":'फ़ोन पर: आज का काम। कंप्यूटर पर: प्रगति की रिपोर्ट।',
+'Referral dashboard':'रेफ़रल डैशबोर्ड','Referral dashboard on the phone':'फ़ोन पर रेफ़रल डैशबोर्ड',
+"Tap a Due or Overdue card and the child's form opens straight away. Filter by place, visit date, parent names, referral reason, gender and class.":'"करना है" या "देर हो गई" कार्ड दबाएँ, बच्चे का फ़ॉर्म तुरंत खुल जाता है। जगह, मुलाक़ात की तारीख़, माता-पिता के नाम, रेफ़रल के कारण, लिंग और कक्षा से फ़िल्टर करें।',
+'A laptop showing charts':'चार्ट दिखाता लैपटॉप','Reports on the web (Metabase)':'वेब पर रिपोर्ट (Metabase)',
+"<b>Student Progress</b>: who stayed, anaemia first and latest, each child's whole journey, printable.<br><b>Programme Reports</b>: sickle cell, medical problems, long illness, referrals.<br><b>Data quality</b>: possible duplicates, records to fix, who synced.":'<b>Student Progress</b>: कौन टिका रहा, पहला और आख़िरी एनीमिया नतीजा, हर बच्चे का पूरा सफ़र, प्रिंट हो सकता है।<br><b>Programme Reports</b>: सिकल सेल, स्वास्थ्य समस्याएँ, लंबी बीमारी, रेफ़रल।<br><b>Data quality</b>: संभावित डुप्लिकेट, सुधारने वाले रिकॉर्ड, किसने सिंक किया।',
+'Register':'पंजीकरण','Enrol':'एनरोल','Baseline':'बेसलाइन','Follow-ups':'फ़ॉलो-अप','The whole journey in one picture':'पूरा सफ़र एक तस्वीर में','One child, from the first day to the last':'एक बच्चा, पहले दिन से आख़िरी दिन तक','repeat while the problem lasts':'जब तक समस्या रहे, दोहराएँ',"Endline = next stage's Baseline":'एंडलाइन = अगले चरण की बेसलाइन',
+'Avni plans each next visit by itself, so staff only need to open the app and do what is due today.':'अवनी अगली हर मुलाक़ात ख़ुद तय करता है, इसलिए स्टाफ़ को बस ऐप खोलकर आज का बाक़ी काम करना है।',
+'🔊 Voice on':'🔊 आवाज़ चालू','🔈 Voice':'🔈 आवाज़',
+'How the SEWA Rural Adolescent Health programme works in Avni':'सेवा रूरल किशोर स्वास्थ्य कार्यक्रम अवनी में कैसे चलता है','SEWA Rural Adolescent Health programme':'सेवा रूरल किशोर स्वास्थ्य कार्यक्रम','on the Avni app':'अवनी ऐप पर',
+[`Use ← → to move and space to pause. ${N} marks what changes in the 2026 version of the app.`]:`← → से आगे-पीछे जाएँ, space से रोकें। ${N} निशान 2026 के ऐप में हुए बदलाव दिखाता है।`,
+'Scene':'दृश्य','❚❚ Pause':'❚❚ रोकें','▶ Play':'▶ चलाएँ'};
+
+const t=(en,gu)=>L=='gu'?gu:L=='hi'?(HI[en]??en):en;
 function build(){S.length=0;
 
 /* 1. Title */
@@ -269,16 +318,16 @@ ${ST.map((s,i)=>`<g class="pop" ${d(.3+i*.35)}><circle cx="${90+i*164}" cy="150"
 /* ---------- player ---------- */
 const stage=document.getElementById('stage'), dots=document.getElementById('dots');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let scenes=[], cur=-1, playing=!reduce, timer=null, voice=false;
+let scenes=[], cur=-1, playing=!reduce, timer=null, voice=false, VL=[];
 const audio=new Audio(); audio.preload='auto';
 const next=ms=>{clearTimeout(timer);if(playing)timer=setTimeout(()=>go(cur+1),ms)};
 function speak(){audio.pause();if(!voice)return;audio.src=`audio/${L}/s${cur+1}.m4a`;audio.play().catch(()=>{})}
 audio.onloadedmetadata=()=>{if(voice&&isFinite(audio.duration))document.documentElement.style.setProperty('--t',(audio.duration+1)+'s')};
 audio.onended=()=>{if(voice)next(1000)};
 audio.onerror=()=>{if(voice)next(S[cur].t*1000)};
-function voiceLabel(){const b=document.getElementById('voice');b.textContent=voice?t('🔊 Voice on','🔊 અવાજ ચાલુ'):t('🔈 Voice','🔈 અવાજ');b.setAttribute('aria-pressed',voice)}
+function voiceLabel(){const b=document.getElementById('voice');b.hidden=!VL.includes(L);if(b.hidden&&voice){voice=false;audio.pause()}b.textContent=voice?t('🔊 Voice on','🔊 અવાજ ચાલુ'):t('🔈 Voice','🔈 અવાજ');b.setAttribute('aria-pressed',voice)}
 function render(){build();
- document.documentElement.lang=L=='gu'?'gu':'en';
+ document.documentElement.lang=L;
  document.title=t('How the SEWA Rural Adolescent Health programme works in Avni','સેવા રૂરલ કિશોર આરોગ્ય કાર્યક્રમ અવનીમાં કેવી રીતે ચાલે છે');
  document.getElementById('hTitle').textContent=t('SEWA Rural Adolescent Health programme','સેવા રૂરલ કિશોર આરોગ્ય કાર્યક્રમ');
  document.getElementById('hSub').textContent=t('on the Avni app','અવની એપ પર');
@@ -304,7 +353,7 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dat
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
 document.getElementById('play').onclick=()=>setPlay(!playing);
 document.getElementById('voice').onclick=()=>{voice=!voice;voiceLabel();if(voice){if(!playing)setPlay(true);go(cur)}else{audio.pause();go(cur)}};
-fetch('audio/manifest.json').then(r=>{if(r.ok){const b=document.getElementById('voice');b.hidden=false;voiceLabel()}}).catch(()=>{});
+fetch('audio/manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(m){VL=Object.keys(m.files);voiceLabel()}}).catch(()=>{});
 dots.onclick=e=>{const x=e.target.closest('i');if(x)go(+x.dataset.i)};
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button'))return;if(e.key=='ArrowRight')go(cur+1);else if(e.key=='ArrowLeft')go(cur-1);else if(e.key==' '){e.preventDefault();setPlay(!playing)}});
 render();document.body.classList.toggle('playing',playing);playLabel();go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));if(!playing)setPlay(false);
