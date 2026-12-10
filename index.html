@@ -138,6 +138,8 @@ const S=[];const scene=(t,h)=>S.push({t,h});
 let L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('sewaFlowLang')||'en'; if(!['en','gu','hi'].includes(L))L='en';
 const N=`<span class="new">2026</span>`;
 const HI={
+'▶ Practise it yourself: open the app guide':'▶ ख़ुद अभ्यास करें: ऐप गाइड खोलें',
+'A practice copy of the app with 10 short lessons and a voice introduction. Nothing you do there is saved to Avni.':'10 छोटे पाठ और आवाज़ वाले परिचय के साथ ऐप की अभ्यास कॉपी। वहाँ किया गया कुछ भी अवनी में सेव नहीं होता।',
 'SEWA Rural · Jhagadia · Adolescent Health':'सेवा रूरल · झगड़िया · किशोर स्वास्थ्य',
 'How the programme works in the Avni app':'अवनी ऐप में कार्यक्रम कैसे चलता है',
 "Every year, field staff visit each school, boarding school and village. They check every child's health, follow up the children who need care, and the app plans each next visit by itself.":'हर साल फ़ील्ड स्टाफ़ हर स्कूल, आश्रमशाला और गाँव जाता है। वे हर बच्चे की सेहत जाँचते हैं, जिन बच्चों को देखभाल चाहिए उनका फ़ॉलो-अप करते हैं, और अगली हर मुलाक़ात ऐप ख़ुद तय करता है।',
@@ -312,7 +314,8 @@ ${ST.map((s,i)=>`<g class="pop" ${d(.3+i*.35)}><circle cx="${90+i*164}" cy="150"
 <path class="draw" ${d(2.5)} d="M560 208 C600 290 440 290 480 208" fill="none" stroke="#d4a017" stroke-width="4"/><text class="a" ${d(2.7)} x="520" y="296" text-anchor="middle" font-size="16" fill="#8a6a10" font-weight="700">${t('repeat while the problem lasts','સમસ્યા રહે ત્યાં સુધી ફરી ફરી')}</text>
 <path class="draw" ${d(2.9)} d="M746 92 C700 20 440 20 418 92" fill="none" stroke="#7a3cc2" stroke-width="4" marker-end="url(#av)"/><text class="a" ${d(3.1)} x="582" y="28" text-anchor="middle" font-size="16" fill="#7a3cc2" font-weight="700">${t("Endline = next stage's Baseline",'એન્ડલાઇન = આગલા તબક્કાની બેઝલાઇન')}</text>
 <defs><marker id="aw" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#0E6B5C"/></marker><marker id="av" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7a3cc2"/></marker></defs></svg>
-<p class="small a" ${d(3.4)} style="text-align:center">${t('Avni plans each next visit by itself, so staff only need to open the app and do what is due today.','અવની આગલી દરેક મુલાકાત જાતે નક્કી કરે છે, એટલે સ્ટાફે ફક્ત એપ ખોલીને આજનું બાકી કામ કરવાનું છે.')}</p>`);
+<p class="small a" ${d(3.4)} style="text-align:center">${t('Avni plans each next visit by itself, so staff only need to open the app and do what is due today.','અવની આગલી દરેક મુલાકાત જાતે નક્કી કરે છે, એટલે સ્ટાફે ફક્ત એપ ખોલીને આજનું બાકી કામ કરવાનું છે.')}</p>
+<p class="a" ${d(3.8)} style="text-align:center;margin-top:1em"><a href="app-guide/" target="_blank" rel="noopener" style="display:inline-block;background:#0E6B5C;color:#fff;padding:.7em 1.4em;border-radius:999px;font-weight:700;text-decoration:none">${t('▶ Practise it yourself: open the app guide','▶ જાતે અભ્યાસ કરો: એપ ગાઇડ ખોલો')}</a><br><span class="small">${t('A practice copy of the app with 10 short lessons and a voice introduction. Nothing you do there is saved to Avni.','10 ટૂંકા પાઠ અને અવાજ સાથેની એપની અભ્યાસ કોપી. ત્યાં કરેલું કંઈ અવનીમાં સાચવાતું નથી.')}</span></p>`);
 }
 
 /* ---------- player ---------- */
